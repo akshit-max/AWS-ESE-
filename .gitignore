@@ -1,0 +1,33 @@
+# AWS SAM & Build Artifacts
+.aws-sam/
+sam-artifacts/
+packaged.yaml
+build/
+dist/
+
+# Python Environments & Caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Secrets, Credentials & Local Env Files (NEVER commit AWS keys)
+.env
+.env.*
+*.pem
+*.key
+*.csv
+*credentials*
+*secret*
+
+# IDE & OS Files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
