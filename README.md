@@ -5,6 +5,8 @@
 
 A production-style, 100% Infrastructure-as-Code **Serverless Student Feedback REST API** built with **API Gateway, AWS Lambda (Python 3.12), DynamoDB, AWS SAM, GitHub Actions (OIDC), AWS CodePipeline, CodeDeploy Canary Releases, CloudWatch, SNS, and SSM Parameter Store**.
 
+> **Team Study Guide & Full Report:** Read [docs/PROJECT-GUIDE.md](docs/PROJECT-GUIDE.md) for a plain-English walkthrough, 70-mark rubric audit, and per-member Viva Q&A scripts.
+
 ---
 
 ## 1. Problem Statement & Requirements
@@ -18,6 +20,8 @@ A college student feedback service needs frequent feature updates with minimal b
 ---
 
 ## 2. Architecture & Data Flow
+
+![UC06 Architecture Diagram](docs/architecture-diagram.png)
 
 ```mermaid
 flowchart LR
@@ -79,6 +83,9 @@ flowchart LR
 │   ├── simulate-canary-traffic.ps1      # Member 2: Traffic burst + version split / alarm trigger
 │   └── cleanup.ps1                      # Member 3: Empties S3 versions + deletes all stacks
 └── docs/
+    ├── architecture-diagram.png         # Member 3: High-resolution Multi-AZ & CI/CD diagram
+    ├── architecture-diagram.svg         # Member 3: Editable vector source diagram
+    ├── PROJECT-GUIDE.md                 # Member 3: Plain-English report & 3-member Viva guide
     ├── cost-estimate.md                 # Member 3: Free Tier & Pricing Calculator breakdown
     └── evidence/                        # Screenshots of Canary, Rollback, SNS, Cleanup
 ```
@@ -146,9 +153,9 @@ Open `frontend/index.html` directly in your browser (or serve it with `python -m
 1. **Verify Healthy `v1`:** Run `GET /health` and `GET /feedback` in Postman (shows `"app_version": "1.0.0"`).
 2. **Push Realistic `v2` Regression:** In `src/feedback_api/app.py`, bump `APP_VERSION = "2.0.0"` and introduce a runtime defect on legacy `v1` records in `_handle_list_feedback` (e.g., accessing a new mandatory field `item["department"].upper()` on existing DynamoDB records created by `v1`, while unit tests pass on `v2`-shaped test items). Commit and push to `main`.
 3. **Watch Automated CI/CD:** Show GitHub Actions run (`cfn-lint`, `bandit`, `pip-audit`, `pytest`, `sam package` -> S3) and **AWS CodePipeline** trigger `Source -> DeployCanary`.
-4. **Observe Canary Split & Trigger Auto-Rollback:** Once CodeDeploy shifts **10% traffic to `v2`**, run:
+4. **Observe Canary Split & Trigger Auto-Rollback:** Once CodeDeploy shifts **10% traffic to `v2`**, click **`Run Canary Burst (40 reqs)`** on `GET /feedback` in [frontend/index.html](frontend/index.html) or run:
    ```powershell
-   .\scripts\simulate-canary-traffic.ps1 -ApiBaseUrl "<ApiBaseUrl>" -Endpoint feedback -Count 25
+   .\scripts\simulate-canary-traffic.ps1 -ApiBaseUrl "<ApiBaseUrl>" -Endpoint feedback -Count 40
    ```
    - Watch ~90% of requests succeed on `v1` while ~10% hit `v2` and fail with HTTP `502`/`500`.
    - Within ~60 seconds, `it317e-feedback-api-dev-lambda-errors` flips to **`ALARM`**.

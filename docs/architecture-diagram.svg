@@ -1,0 +1,278 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <filter id="shadow" x="-3%" y="-3%" width="106%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1600" height="1000" fill="#f8fafc"/>
+
+  <!-- Header Banner -->
+  <rect x="28" y="20" width="1544" height="78" rx="12" fill="#0f172a"/>
+  <text x="52" y="53" fill="#ffffff" font-size="24" font-weight="700">IT317E DevOps Engineering (UC06) — Serverless REST API with Automated Canary Releases</text>
+  <text x="52" y="79" fill="#cbd5e1" font-size="14">AWS Region: ap-south-1 (Mumbai)  |  100% IaC (AWS SAM &amp; CloudFormation)  |  Keyless GitHub Actions OIDC → S3 → CodePipeline → CodeDeploy Canary → CloudWatch Auto-Rollback</text>
+  <rect x="1310" y="36" width="236" height="44" rx="8" fill="#1d4ed8"/>
+  <text x="1428" y="55" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">AWS Free Tier Validated</text>
+  <text x="1428" y="72" fill="#dbeafe" font-size="11.5" text-anchor="middle">Est. Cost: $0.00 / month</text>
+
+  <!-- SECTION 1: CI/CD & DevSecOps Pipeline -->
+  <rect x="28" y="114" width="1544" height="205" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="28" y="114" width="1544" height="34" rx="14" fill="#eff6ff"/>
+  <rect x="28" y="134" width="1544" height="14" fill="#eff6ff"/>
+  <text x="48" y="136" fill="#1e3a8a" font-size="14" font-weight="700">1. AUTOMATED CI/CD &amp; DEVSECOPS PIPELINE (Commit → Security Gate → Keyless OIDC → S3 → CodePipeline)</text>
+  <text x="1552" y="136" fill="#1d4ed8" font-size="12" font-weight="600" text-anchor="end">Owner: Ankit Jaiswal (Member 2) + IAM/SecOps by Aditya (Member 3)</text>
+
+  <!-- Box 1.1: GitHub Repo -->
+  <rect x="50" y="166" width="230" height="132" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="165" y="191" fill="#0f172a" font-size="14" font-weight="700" text-anchor="middle">GitHub Repository</text>
+  <text x="165" y="210" fill="#475569" font-size="11.5" text-anchor="middle">akshit-max/AWS-ESE-</text>
+  <rect x="66" y="222" width="198" height="20" rx="4" fill="#e2e8f0"/>
+  <text x="165" y="236" fill="#1e293b" font-size="11" text-anchor="middle">feat/api-sam · Akshit (18)</text>
+  <rect x="66" y="246" width="198" height="20" rx="4" fill="#e2e8f0"/>
+  <text x="165" y="260" fill="#1e293b" font-size="11" text-anchor="middle">feat/cicd-canary · Ankit (28)</text>
+  <rect x="66" y="270" width="198" height="20" rx="4" fill="#e2e8f0"/>
+  <text x="165" y="284" fill="#1e293b" font-size="11" text-anchor="middle">feat/security-monitoring · Aditya (09)</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="280" y1="232" x2="324" y2="232" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arrowBlue)"/>
+  <text x="302" y="222" fill="#1d4ed8" font-size="10.5" font-weight="700" text-anchor="middle">push</text>
+
+  <!-- Box 1.2: GitHub Actions CI -->
+  <rect x="330" y="166" width="320" height="132" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
+  <text x="490" y="190" fill="#312e81" font-size="14" font-weight="700" text-anchor="middle">GitHub Actions CI (ubuntu-latest)</text>
+  <text x="490" y="208" fill="#4338ca" font-size="11" text-anchor="middle">.github/workflows/ci-cd.yml</text>
+  <text x="346" y="228" fill="#1e293b" font-size="11.5">• cfn-lint (template.yaml + pipeline.yaml)</text>
+  <text x="346" y="246" fill="#1e293b" font-size="11.5">• bandit -r src/ -ll (SAST) + pip-audit (CVE)</text>
+  <text x="346" y="264" fill="#1e293b" font-size="11.5">• pytest tests/unit -v (7 unit tests)</text>
+  <text x="346" y="282" fill="#1e293b" font-size="11.5">• sam validate --lint &amp; sam build (Python 3.12)</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="650" y1="232" x2="700" y2="232" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arrowBlue)"/>
+  <text x="675" y="222" fill="#1d4ed8" font-size="10.5" font-weight="700" text-anchor="middle">OIDC</text>
+
+  <!-- Box 1.3: IAM OIDC + S3 Artifact Bucket -->
+  <rect x="706" y="166" width="290" height="132" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="851" y="190" fill="#14532d" font-size="14" font-weight="700" text-anchor="middle">IAM OIDC + S3 Artifact Bucket</text>
+  <text x="851" y="208" fill="#15803d" font-size="11" font-weight="600" text-anchor="middle">Zero Static AWS Keys Stored in GitHub</text>
+  <text x="722" y="228" fill="#1e293b" font-size="11.5">• GitHubActionsRole (short-lived STS token)</text>
+  <text x="722" y="246" fill="#1e293b" font-size="11.5">• sam package → packaged.yaml</text>
+  <text x="722" y="264" fill="#1e293b" font-size="11.5">• Versioned S3 ZIP + SSE-AES256 + TLS-Only</text>
+  <text x="722" y="282" fill="#1e293b" font-size="11.5">• 30-day noncurrent artifact expiry</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="996" y1="232" x2="1044" y2="232" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arrowBlue)"/>
+  <text x="1020" y="222" fill="#1d4ed8" font-size="10.5" font-weight="700" text-anchor="middle">S3 ZIP</text>
+
+  <!-- Box 1.4: AWS CodePipeline -->
+  <rect x="1050" y="166" width="235" height="132" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="1167" y="190" fill="#1e3a8a" font-size="14" font-weight="700" text-anchor="middle">AWS CodePipeline</text>
+  <text x="1167" y="208" fill="#2563eb" font-size="11" text-anchor="middle">it317e-feedback-api-dev-pipeline</text>
+  <rect x="1066" y="222" width="203" height="28" rx="6" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="1167" y="240" fill="#1e3a8a" font-size="11.5" font-weight="600" text-anchor="middle">Stage 1: Source (S3 Trigger)</text>
+  <rect x="1066" y="258" width="203" height="28" rx="6" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="1167" y="276" fill="#1e3a8a" font-size="11.5" font-weight="600" text-anchor="middle">Stage 2: DeployCanary (CFN)</text>
+
+  <!-- Arrow 4 -> 5 -->
+  <line x1="1285" y1="232" x2="1330" y2="232" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arrowBlue)"/>
+
+  <!-- Box 1.5: CloudFormation + SAM -->
+  <rect x="1336" y="166" width="214" height="132" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+  <text x="1443" y="190" fill="#78350f" font-size="14" font-weight="700" text-anchor="middle">AWS CloudFormation</text>
+  <text x="1443" y="208" fill="#b45309" font-size="11" text-anchor="middle">SAM Transform (IaC Stack)</text>
+  <text x="1350" y="229" fill="#1e293b" font-size="11.5">• Scoped CFN Deploy Role</text>
+  <text x="1350" y="247" fill="#1e293b" font-size="11.5">• Publishes Lambda Version</text>
+  <text x="1350" y="265" fill="#1e293b" font-size="11.5">• Hands traffic shift to</text>
+  <text x="1350" y="282" fill="#1e293b" font-size="11.5">  AWS CodeDeploy Hook</text>
+
+  <!-- Connector from CloudFormation down to CodeDeploy in Runtime -->
+  <path d="M 1443 298 L 1443 348 L 690 348 L 690 426" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrowAmber)"/>
+  <text x="1080" y="341" fill="#b45309" font-size="11" font-weight="700" text-anchor="middle">Deploys immutable Lambda versions &amp; triggers Canary10Percent5Minutes</text>
+
+  <!-- SECTION 2: AWS-Managed Multi-AZ Serverless Runtime Boundary -->
+  <rect x="28" y="362" width="1544" height="394" rx="14" fill="#ffffff" stroke="#1e40af" stroke-width="2" stroke-dasharray="8,4" filter="url(#shadow)"/>
+  <rect x="28" y="362" width="1544" height="36" rx="14" fill="#0f172a"/>
+  <rect x="28" y="382" width="1544" height="16" fill="#0f172a"/>
+  <text x="48" y="385" fill="#ffffff" font-size="14" font-weight="700">2. AWS-MANAGED MULTI-AZ SERVERLESS BOUNDARY (ap-south-1 · AZ-a / AZ-b / AZ-c Managed Subnets · HTTPS/TLS 1.2+ · Least-Privilege IAM)</text>
+  <text x="1552" y="385" fill="#93c5fd" font-size="12" font-weight="600" text-anchor="end">Owner: Akshit Bhandula (Member 1)</text>
+
+  <!-- AZ background strips inside Managed VPC -->
+  <rect x="332" y="408" width="998" height="252" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <rect x="344" y="418" width="224" height="230" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-dasharray="4,3"/>
+  <text x="456" y="435" fill="#64748b" font-size="11" font-weight="700" text-anchor="middle">Availability Zone A (Managed)</text>
+  <rect x="598" y="418" width="448" height="230" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-dasharray="4,3"/>
+  <text x="822" y="435" fill="#64748b" font-size="11" font-weight="700" text-anchor="middle">Availability Zone B (Managed Subnets)</text>
+  <rect x="1080" y="418" width="244" height="230" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-dasharray="4,3"/>
+  <text x="1202" y="435" fill="#64748b" font-size="11" font-weight="700" text-anchor="middle">Availability Zone C (Managed)</text>
+
+  <!-- Client Box (left, outside AWS VPC) -->
+  <rect x="48" y="446" width="215" height="175" rx="10" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
+  <text x="155" y="472" fill="#0f172a" font-size="14" font-weight="700" text-anchor="middle">Clients &amp; Exam UI</text>
+  <text x="155" y="494" fill="#334155" font-size="11.5" text-anchor="middle">• Frontend Console</text>
+  <text x="155" y="510" fill="#64748b" font-size="10.5" text-anchor="middle">frontend/index.html (:5500)</text>
+  <text x="155" y="532" fill="#334155" font-size="11.5" text-anchor="middle">• Postman Collection</text>
+  <text x="155" y="550" fill="#334155" font-size="11.5" text-anchor="middle">• Canary Burst Script</text>
+  <text x="155" y="566" fill="#64748b" font-size="10.5" text-anchor="middle">simulate-canary-traffic.ps1</text>
+  <rect x="66" y="580" width="179" height="28" rx="6" fill="#fee2e2" stroke="#fca5a5"/>
+  <text x="155" y="598" fill="#991b1b" font-size="10.5" font-weight="600" text-anchor="middle">DELETE uses X-Admin-Key</text>
+
+  <!-- Arrow Client -> API GW -->
+  <line x1="263" y1="532" x2="342" y2="532" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+  <text x="302" y="520" fill="#1d4ed8" font-size="10.5" font-weight="700" text-anchor="middle">HTTPS / TLS</text>
+
+  <!-- API Gateway -->
+  <rect x="350" y="460" width="210" height="162" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="455" y="484" fill="#1e3a8a" font-size="14" font-weight="700" text-anchor="middle">Amazon API Gateway</text>
+  <text x="455" y="502" fill="#1d4ed8" font-size="11" text-anchor="middle">it317e-feedback-api-dev-api (/dev)</text>
+  <text x="364" y="525" fill="#1e293b" font-size="11.5">• GET /health</text>
+  <text x="364" y="543" fill="#1e293b" font-size="11.5">• POST / GET /feedback</text>
+  <text x="364" y="561" fill="#1e293b" font-size="11.5">• GET / PUT / DELETE /{id}</text>
+  <text x="364" y="582" fill="#475569" font-size="10.5">• CORS + 4XX/5XX Metrics</text>
+  <text x="364" y="598" fill="#475569" font-size="10.5">• Regional Multi-AZ Endpoint</text>
+
+  <!-- Arrow API GW -> CodeDeploy / Alias -->
+  <line x1="560" y1="532" x2="602" y2="532" stroke="#0f172a" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+  <!-- CodeDeploy Canary + live Alias -->
+  <rect x="608" y="446" width="190" height="190" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="703" y="470" fill="#9a3412" font-size="13.5" font-weight="700" text-anchor="middle">Lambda Alias: live</text>
+  <text x="703" y="488" fill="#c2410c" font-size="11" font-weight="600" text-anchor="middle">+ AWS CodeDeploy</text>
+  <rect x="622" y="500" width="162" height="44" rx="6" fill="#ffedd5" stroke="#fdba74"/>
+  <text x="703" y="518" fill="#9a3412" font-size="11" font-weight="700" text-anchor="middle">Canary10Percent5Minutes</text>
+  <text x="703" y="534" fill="#9a3412" font-size="10.5" text-anchor="middle">Shifts 10% for 5 mins</text>
+  <rect x="622" y="554" width="162" height="30" rx="6" fill="#dcfce7" stroke="#86efac"/>
+  <text x="703" y="573" fill="#166534" font-size="11" font-weight="700" text-anchor="middle">90% → Stable (v1)</text>
+  <rect x="622" y="592" width="162" height="30" rx="6" fill="#fef3c7" stroke="#fcd34d"/>
+  <text x="703" y="611" fill="#92400e" font-size="11" font-weight="700" text-anchor="middle">10% → Canary (v2)</text>
+
+  <!-- Arrows from Alias to v1 & v2 Lambdas -->
+  <line x1="798" y1="568" x2="848" y2="496" stroke="#15803d" stroke-width="2.4" marker-end="url(#arrowGreen)"/>
+  <text x="815" y="518" fill="#15803d" font-size="11" font-weight="700">90%</text>
+  <line x1="798" y1="606" x2="848" y2="606" stroke="#b45309" stroke-width="2.4" marker-end="url(#arrowAmber)"/>
+  <text x="822" y="597" fill="#b45309" font-size="11" font-weight="700">10%</text>
+
+  <!-- Lambda v1 -->
+  <rect x="854" y="446" width="184" height="84" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="946" y="470" fill="#14532d" font-size="13.5" font-weight="700" text-anchor="middle">Lambda v1 (Stable)</text>
+  <text x="946" y="489" fill="#15803d" font-size="11" text-anchor="middle">Python 3.12 · app_version 1.0.0</text>
+  <text x="946" y="507" fill="#475569" font-size="10.5" text-anchor="middle">HTTP 200 OK · 256 MB</text>
+  <text x="946" y="522" fill="#475569" font-size="10.5" text-anchor="middle">FeedbackLambdaRole (Least Priv)</text>
+
+  <!-- Lambda v2 -->
+  <rect x="854" y="556" width="184" height="84" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <text x="946" y="580" fill="#78350f" font-size="13.5" font-weight="700" text-anchor="middle">Lambda v2 (Canary)</text>
+  <text x="946" y="599" fill="#b45309" font-size="11" text-anchor="middle">New Immutable Version</text>
+  <text x="946" y="617" fill="#475569" font-size="10.5" text-anchor="middle">If Errors=0 → 100% Promote</text>
+  <text x="946" y="632" fill="#dc2626" font-size="10.5" font-weight="700" text-anchor="middle">If Error≥1 → Auto-Rollback</text>
+
+  <!-- Arrows from Lambdas to DynamoDB & SSM -->
+  <line x1="1038" y1="488" x2="1086" y2="488" stroke="#15803d" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <line x1="1038" y1="598" x2="1086" y2="518" stroke="#b45309" stroke-width="2" marker-end="url(#arrowAmber)"/>
+  <path d="M 1038 504 L 1064 504 L 1064 598 L 1086 598" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- DynamoDB -->
+  <rect x="1092" y="446" width="230" height="106" rx="10" fill="#eef2ff" stroke="#3730a3" stroke-width="2"/>
+  <text x="1207" y="470" fill="#1e1b4b" font-size="13.5" font-weight="700" text-anchor="middle">Amazon DynamoDB</text>
+  <text x="1207" y="488" fill="#3730a3" font-size="11" text-anchor="middle">it317e-feedback-api-dev-feedback</text>
+  <text x="1106" y="508" fill="#1e293b" font-size="11">• PAY_PER_REQUEST (On-Demand)</text>
+  <text x="1106" y="525" fill="#1e293b" font-size="11">• CourseIndex GSI (Fast Query)</text>
+  <text x="1106" y="542" fill="#1e293b" font-size="11">• Server-Side Encryption (SSE)</text>
+
+  <!-- SSM + KMS -->
+  <rect x="1092" y="564" width="230" height="84" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+  <text x="1207" y="586" fill="#4c1d95" font-size="13" font-weight="700" text-anchor="middle">SSM Parameter Store + KMS</text>
+  <text x="1106" y="605" fill="#1e293b" font-size="11">• /dev/config (String · max 500)</text>
+  <text x="1106" y="622" fill="#1e293b" font-size="11">• /dev/admin-key (SecureString)</text>
+  <text x="1106" y="638" fill="#5b21b6" font-size="10.5">• kms:Decrypt scoped ViaService</text>
+
+  <!-- Networking Justification Note Box (Right inside Boundary) -->
+  <rect x="1338" y="446" width="212" height="202" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+  <text x="1444" y="470" fill="#0f172a" font-size="12.5" font-weight="700" text-anchor="middle">Why AWS-Managed Multi-AZ?</text>
+  <text x="1350" y="492" fill="#334155" font-size="11">• Lambda, API GW &amp; DynamoDB</text>
+  <text x="1350" y="508" fill="#334155" font-size="11">  natively span 3 AZs inside</text>
+  <text x="1350" y="524" fill="#334155" font-size="11">  AWS-managed VPCs.</text>
+  <text x="1350" y="546" fill="#334155" font-size="11">• Avoids custom VPC + NAT</text>
+  <text x="1350" y="562" fill="#334155" font-size="11">  Gateway (~$32+/mo cost &amp;</text>
+  <text x="1350" y="578" fill="#334155" font-size="11">  extra cold-start latency)</text>
+  <text x="1350" y="594" fill="#334155" font-size="11">  since no EC2/RDS exists.</text>
+  <text x="1350" y="616" fill="#1d4ed8" font-size="11" font-weight="600">• Security: TLS + CORS +</text>
+  <text x="1350" y="632" fill="#1d4ed8" font-size="11" font-weight="600">  Least-Privilege IAM + KMS.</text>
+
+  <!-- Resource Tags / IAM Users Footer Strip inside Section 2 (Split cleanly around x=584 rollback channel) -->
+  <rect x="48" y="674" width="514" height="64" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="64" y="698" fill="#0f172a" font-size="12" font-weight="700">IAM Least-Privilege Users &amp; Roles:</text>
+  <text x="64" y="720" fill="#334155" font-size="11.5">member1-api · member2-cicd · member3-secops (No wildcards/root keys)</text>
+
+  <rect x="608" y="674" width="942" height="64" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="624" y="698" fill="#0f172a" font-size="12" font-weight="700">Consistent Resource Tags &amp; Cost Hygiene (All Stack Resources):</text>
+  <text x="624" y="720" fill="#334155" font-size="11.5">Project=it317e-feedback-api  |  Environment=dev / prod  |  Owner=Team-IT317E  |  TeamNo  |  Tracked in Cost Explorer &amp; cleanup.ps1</text>
+
+  <!-- SECTION 3: Monitoring, Failure Detection & Auto-Rollback -->
+  <rect x="28" y="772" width="1544" height="196" rx="14" fill="#ffffff" stroke="#dc2626" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="28" y="772" width="1544" height="34" rx="14" fill="#fef2f2"/>
+  <rect x="28" y="792" width="1544" height="14" fill="#fef2f2"/>
+  <text x="48" y="794" fill="#991b1b" font-size="14" font-weight="700">3. OBSERVABILITY, FAILURE DETECTION &amp; AUTOMATED CANARY ROLLBACK (Owner: Aditya Gautam — Member 3)</text>
+  <text x="1552" y="794" fill="#b91c1c" font-size="12" font-weight="600" text-anchor="end">Live Rehearsal Verified: d-AT79MPF6M stopped in ~60s on 3 errors</text>
+
+  <!-- Box 3.1: CloudWatch Logs & Dashboard -->
+  <rect x="50" y="822" width="380" height="128" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+  <text x="240" y="846" fill="#0f172a" font-size="13.5" font-weight="700" text-anchor="middle">CloudWatch Logs &amp; 4-Widget Dashboard</text>
+  <text x="66" y="868" fill="#1e293b" font-size="11.5">• Structured JSON Logs (/aws/lambda/... · 7-day retention)</text>
+  <text x="66" y="886" fill="#1e293b" font-size="11.5">• Widget 1: Lambda Invocations vs Errors</text>
+  <text x="66" y="904" fill="#1e293b" font-size="11.5">• Widget 2: Lambda Duration (p50 / p95 / Maximum)</text>
+  <text x="66" y="922" fill="#1e293b" font-size="11.5">• Widget 3 &amp; 4: API GW 4XX/5XX + DynamoDB RCU/WCU</text>
+
+  <!-- Arrow Logs/Metrics -> Alarms -->
+  <line x1="430" y1="886" x2="494" y2="886" stroke="#dc2626" stroke-width="2.2" marker-end="url(#arrowRed)"/>
+
+  <!-- Box 3.2: CloudWatch Alarms -->
+  <rect x="500" y="822" width="350" height="128" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+  <text x="675" y="846" fill="#991b1b" font-size="13.5" font-weight="700" text-anchor="middle">CloudWatch Error Alarms</text>
+  <text x="516" y="868" fill="#1e293b" font-size="11.5" font-weight="700">1. LambdaErrorsAlarm (Attached to CodeDeploy):</text>
+  <text x="516" y="886" fill="#7f1d1d" font-size="11">   Sum(Errors) ≥ 1 in 60s → ALARM → Auto-Rollback</text>
+  <text x="516" y="908" fill="#1e293b" font-size="11.5" font-weight="700">2. Api5xxAlarm (API Gateway):</text>
+  <text x="516" y="926" fill="#7f1d1d" font-size="11">   Sum(5XXError) ≥ 1 in 60s → ALARM &amp; OK Notice</text>
+
+  <!-- Auto-Rollback Arrow cleanly routed through x=584 channel into CodeDeploy left edge -->
+  <path d="M 584 822 L 584 606 L 604 606" fill="none" stroke="#dc2626" stroke-width="2.4" stroke-dasharray="6,4" marker-end="url(#arrowRed)"/>
+  <rect x="504" y="746" width="160" height="20" rx="4" fill="#fee2e2" stroke="#fca5a5"/>
+  <text x="584" y="760" fill="#b91c1c" font-size="10.5" font-weight="700" text-anchor="middle">Auto-Rollback to 100% v1</text>
+
+  <!-- Arrow Alarm -> SNS -->
+  <line x1="850" y1="886" x2="914" y2="886" stroke="#dc2626" stroke-width="2.2" marker-end="url(#arrowRed)"/>
+  <text x="882" y="876" fill="#dc2626" font-size="10.5" font-weight="700" text-anchor="middle">notify</text>
+
+  <!-- Box 3.3: Amazon SNS -->
+  <rect x="920" y="822" width="290" height="128" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+  <text x="1065" y="846" fill="#881337" font-size="13.5" font-weight="700" text-anchor="middle">Amazon SNS Email Alerts</text>
+  <text x="1065" y="866" fill="#9f1239" font-size="11" text-anchor="middle">it317e-feedback-api-dev-alerts</text>
+  <text x="936" y="890" fill="#1e293b" font-size="11.5">• Triggers on BOTH ALARM &amp; OK recovery</text>
+  <text x="936" y="910" fill="#1e293b" font-size="11.5">• Email: akshitbhandula@gmail.com</text>
+  <text x="936" y="930" fill="#1e293b" font-size="11.5">• Confirmed active SNS subscription</text>
+
+  <!-- Arrow SNS -> Cost & Cleanup / Evidence -->
+  <line x1="1210" y1="886" x2="1264" y2="886" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Box 3.4: Cleanup & Cost Verification -->
+  <rect x="1270" y="822" width="280" height="128" rx="10" fill="#f8fafc" stroke="#0f172a" stroke-width="1.6"/>
+  <text x="1410" y="846" fill="#0f172a" font-size="13.5" font-weight="700" text-anchor="middle">Cost Estimate &amp; Cleanup</text>
+  <text x="1286" y="868" fill="#1e293b" font-size="11.5">• docs/cost-estimate.md ($0.00 Free Tier)</text>
+  <text x="1286" y="886" fill="#1e293b" font-size="11.5">• scripts/bootstrap-ssm.ps1 (KMS secret)</text>
+  <text x="1286" y="904" fill="#1e293b" font-size="11.5">• scripts/cleanup.ps1 (Empties S3 versions,</text>
+  <text x="1286" y="920" fill="#1e293b" font-size="11.5">  deletes stacks &amp; SSM post-viva)</text>
+</svg>
