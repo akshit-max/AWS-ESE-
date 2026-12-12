@@ -1,0 +1,76 @@
+name: UC06 CI Build, Security Scan & SAM Package
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: ap-south-1
+  PROJECT_NAME: it317e-feedback-api
+  ENVIRONMENT: dev
+
+jobs:
+  build-scan-package:
+    name: Lint, SAST, CVE Audit, Unit Tests & SAM Package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up AWS SAM CLI
+        uses: aws-actions/setup-sam@v2
+        with:
+          use-installer: true
+
+      - name: Install lint, security, and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r src/feedback_api/requirements.txt pytest bandit pip-audit cfn-lint
+
+      - name: IaC Validation (cfn-lint)
+        run: cfn-lint infra/app/template.yaml infra/pipeline/pipeline.yaml
+
+      - name: Static Security Scan (Bandit SAST)
+        run: bandit -r src/ -ll
+
+      - name: Dependency Vulnerability Scan (pip-audit)
+        run: pip-audit -r src/feedback_api/requirements.txt
+
+      - name: Unit Tests (pytest)
+        run: pytest tests/unit -v
+
+      - name: SAM Validate (Lint) & Build
+        run: |
+          sam validate --lint --template-file infra/app/template.yaml
+          sam build --template-file infra/app/template.yaml
+
+      - name: Configure AWS Credentials via OIDC (Zero Stored Keys)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::373220260801:role/${{ env.PROJECT_NAME }}-${{ env.ENVIRONMENT }}-gha-role
+          aws-region: ${{ env.AWS_REGION }}
+          audience: sts.amazonaws.com
+          role-skip-session-tagging: true
+
+      - name: Package SAM Template & Upload Versioned Artifact to S3
+        run: |
+          ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+          ARTIFACT_BUCKET="${PROJECT_NAME}-${ENVIRONMENT}-artifacts-${ACCOUNT_ID}-${AWS_REGION}"
+          sam package \
+            --template-file .aws-sam/build/template.yaml \
+            --output-template-file packaged.yaml \
+            --s3-bucket "$ARTIFACT_BUCKET" \
+            --s3-prefix "sam-artifacts/${ENVIRONMENT}"
+          zip -j deploy-package.zip packaged.yaml
+          aws s3 cp deploy-package.zip "s3://${ARTIFACT_BUCKET}/pipeline-source/${ENVIRONMENT}/deploy-package.zip"
