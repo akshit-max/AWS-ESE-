@@ -1,0 +1,20 @@
+version = 0.1
+
+[default.global.parameters]
+stack_name = "it317e-feedback-api-dev"
+region = "ap-south-1"
+capabilities = "CAPABILITY_IAM CAPABILITY_NAMED_IAM CAPABILITY_AUTO_EXPAND"
+confirm_changeset = true
+resolve_s3 = true
+
+[default.deploy.parameters]
+parameter_overrides = "Environment=dev ProjectName=it317e-feedback-api CanaryDeploymentType=Canary10Percent5Minutes AlertEmail=akshitbhandula@gmail.com"
+
+[prod.deploy.parameters]
+stack_name = "it317e-feedback-api-prod"
+region = "ap-south-1"
+capabilities = "CAPABILITY_IAM CAPABILITY_NAMED_IAM CAPABILITY_AUTO_EXPAND"
+confirm_changeset = true
+resolve_s3 = true
+parameter_overrides = "Environment=prod ProjectName=it317e-feedback-api CanaryDeploymentType=Canary10Percent5Minutes AlertEmail=akshitbhandula@gmail.com"
+
