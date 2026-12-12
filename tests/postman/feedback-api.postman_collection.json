@@ -1,0 +1,170 @@
+{
+  "info": {
+    "name": "IT317E UC06 - Student Feedback Serverless REST API",
+    "_postman_id": "9f6b8e30-2a6e-4d8e-a10d-3e84b3621d11",
+    "description": "CRUD + Health + Canary verification collection for UC06 (API Gateway + Lambda Alias + DynamoDB).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Health Check (Version & Alias)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Returns version metadata', function () {",
+              "  const jsonData = pm.response.json();",
+              "  pm.expect(jsonData.status).to.eql('healthy');",
+              "  pm.expect(jsonData).to.have.property('app_version');",
+              "  pm.expect(jsonData).to.have.property('lambda_version');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/health",
+          "host": ["{{base_url}}"],
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "2. Create Student Feedback",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+              "const jsonData = pm.response.json();",
+              "if (jsonData.item && jsonData.item.feedback_id) {",
+              "  pm.environment.set('feedback_id', jsonData.item.feedback_id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"student_name\": \"Demo Student\",\n  \"course_code\": \"IT317E\",\n  \"rating\": 5,\n  \"comment\": \"Serverless canary release demo is working cleanly!\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/feedback",
+          "host": ["{{base_url}}"],
+          "path": ["feedback"]
+        }
+      }
+    },
+    {
+      "name": "3. List All Feedback",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Returns items array', function () {",
+              "  pm.expect(pm.response.json().items).to.be.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/feedback",
+          "host": ["{{base_url}}"],
+          "path": ["feedback"]
+        }
+      }
+    },
+    {
+      "name": "4. Filter Feedback by Course Code",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/feedback?course_code=IT317E",
+          "host": ["{{base_url}}"],
+          "path": ["feedback"],
+          "query": [
+            {
+              "key": "course_code",
+              "value": "IT317E"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. Get Feedback by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/feedback/{{feedback_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["feedback", "{{feedback_id}}"]
+        }
+      }
+    },
+    {
+      "name": "6. Update Feedback by ID",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rating\": 4,\n  \"comment\": \"Updated feedback after Canary release verification.\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/feedback/{{feedback_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["feedback", "{{feedback_id}}"]
+        }
+      }
+    },
+    {
+      "name": "7. Delete Feedback by ID (Protected by SSM Admin Key)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-Admin-Key",
+            "value": "{{admin_key}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/feedback/{{feedback_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["feedback", "{{feedback_id}}"]
+        }
+      }
+    }
+  ]
+}
+
