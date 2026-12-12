@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UC06 · Student Feedback &amp; Canary Release Console</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-2: #334155;
+      --muted: #64748b;
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 6px 16px rgba(15, 23, 42, 0.04);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+    .brand h1 { margin: 0; font-size: 1.08rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand p { margin: 1px 0 0; font-size: 0.79rem; color: var(--muted); }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .health-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+    .dot.ok { background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16); }
+    .dot.warn { background: #d97706; box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.18); }
+    .dot.err { background: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16); }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 22px 24px 40px; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .workspace { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .card-head h2 { margin: 0; font-size: 0.98rem; font-weight: 700; color: var(--ink); }
+    .subtext { font-size: 0.78rem; color: var(--muted); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1px solid rgba(37, 99, 235, 0.14);
+    }
+    .badge-ok { background: var(--green-bg); color: var(--green); border-color: rgba(21, 128, 61, 0.18); }
+    .badge-warn { background: var(--amber-bg); color: var(--amber); border-color: rgba(180, 83, 9, 0.18); }
+
+    .field { margin-bottom: 12px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 0.77rem; font-weight: 600; color: var(--ink-2); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.86rem;
+      font-family: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .stars-picker { display: flex; gap: 6px; }
+    .star-btn {
+      flex: 1;
+      padding: 7px 0;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-muted);
+      color: #94a3b8;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .star-btn.lit { color: #d97706; background: #fffbeb; border-color: #fcd34d; }
+
+    button { font-family: inherit; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-black { background: var(--ink); color: #ffffff; }
+    .btn-black:hover:not(:disabled) { background: #1e293b; }
+    .btn-blue { background: var(--blue); color: #ffffff; }
+    .btn-blue:hover:not(:disabled) { background: var(--blue-hover); }
+    .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--border-strong); }
+    .btn-outline:hover:not(:disabled) { background: var(--surface-muted); }
+    .btn-danger { background: #fff5f5; color: var(--red); border-color: #fecaca; }
+    .btn-danger:hover:not(:disabled) { background: #fee2e2; }
+    .btn-sm { padding: 5px 10px; font-size: 0.77rem; border-radius: 7px; }
+
+    .feed {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      max-height: 390px;
+      overflow-y: auto;
+      padding-right: 3px;
+    }
+    .fb-card {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+    .fb-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .fb-comment { margin: 7px 0 9px; font-size: 0.88rem; color: var(--ink-2); }
+    .fb-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 14px 0;
+    }
+    @media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    .kpi-val { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+    .kpi-lbl { font-size: 0.74rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
+
+    .bar-track {
+      height: 11px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      margin-bottom: 12px;
+    }
+    .bar-v1 { background: #16a34a; transition: width 0.2s; }
+    .bar-v2 { background: #d97706; transition: width 0.2s; }
+    .bar-err { background: #dc2626; transition: width 0.2s; }
+
+    .log-box {
+      background: var(--ink);
+      color: #e2e8f0;
+      border-radius: 9px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      height: 170px;
+      overflow-y: auto;
+      line-height: 1.6;
+    }
+
+    .footer-bar {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+    .quick-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .q-link {
+      text-decoration: none;
+      color: var(--ink-2);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 0.77rem;
+      font-weight: 600;
+    }
+    .q-link:hover { color: var(--blue); border-color: var(--blue); background: var(--blue-soft); }
+
+    .toast { font-size: 0.81rem; margin-top: 9px; min-height: 18px; color: var(--blue); font-weight: 500; }
+    .toast.ok { color: var(--green); }
+    .toast.err { color: var(--red); }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 60;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: 0 24px 50px rgba(15, 23, 42, 0.22);
+    }
+    pre.raw {
+      background: var(--ink);
+      color: #f8fafc;
+      border-radius: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      font-size: 0.78rem;
+      max-height: 300px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo">UC06</div>
+        <div>
+          <h1>Student Feedback &amp; Canary Release Console</h1>
+          <p>API Gateway · AWS Lambda (<code>live</code> alias) · DynamoDB · CodeDeploy Canary</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="health-pill">
+          <span class="dot" id="healthDot"></span>
+          <span id="healthText">Checking API...</span>
+        </div>
+        <button class="btn btn-outline btn-sm" id="openSettingsBtn" type="button">API Settings</button>
+        <button class="btn btn-black btn-sm" id="refreshBtn" type="button">Refresh</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="workspace">
+      <div class="card">
+        <div class="card-head">
+          <h2>Submit Student Feedback</h2>
+          <span class="badge">POST /feedback</span>
+        </div>
+        <form id="feedbackForm">
+          <div class="row-2">
+            <div class="field">
+              <label for="studentName">Student Name</label>
+              <input id="studentName" required maxlength="100" placeholder="e.g. Akshit Bhandula" />
+            </div>
+            <div class="field">
+              <label for="courseCode">Course Code</label>
+              <input id="courseCode" required maxlength="20" value="IT317E" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Rating</label>
+            <div class="stars-picker" id="createStars">
+              <button type="button" class="star-btn lit" data-val="1">★</button>
+              <button type="button" class="star-btn lit" data-val="2">★</button>
+              <button type="button" class="star-btn lit" data-val="3">★</button>
+              <button type="button" class="star-btn lit" data-val="4">★</button>
+              <button type="button" class="star-btn lit" data-val="5">★</button>
+            </div>
+            <input type="hidden" id="rating" value="5" />
+          </div>
+          <div class="field">
+            <label for="comment">Comment</label>
+            <textarea id="comment" rows="3" required maxlength="500" placeholder="Share feedback on lectures, labs, or AWS deployment..."></textarea>
+          </div>
+          <button class="btn btn-black" style="width:100%;" type="submit" id="submitBtn">Submit Feedback</button>
+          <div class="toast" id="formToast"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 style="margin-bottom:2px;">Stored Feedback (DynamoDB)</h2>
+            <div class="subtext" id="feedMeta">Loading records...</div>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input id="filterCourse" placeholder="Filter course (IT317E)" style="width:155px; padding:6px 9px; font-size:0.8rem;" />
+            <button class="btn btn-outline btn-sm" id="filterBtn" type="button">Filter</button>
+          </div>
+        </div>
+        <div class="toast" id="listToast" style="margin:0 0 10px;"></div>
+        <div class="feed" id="feedbackList">
+          <div class="subtext">Loading feedback from DynamoDB...</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 style="margin-bottom:2px;">Live Canary Traffic Monitor</h2>
+          <div class="subtext">Send requests during a rollout to watch 90% <code>v1</code> / 10% <code>v2</code> traffic shifting and auto-rollback</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <select id="burstEndpoint" style="width:225px; padding:6px 10px; font-size:0.8rem;">
+            <option value="feedback">GET /feedback (Canary Error Demo)</option>
+            <option value="health">GET /health (Version Split Check)</option>
+          </select>
+          <select id="burstCount" style="width:105px; padding:6px 10px; font-size:0.8rem;">
+            <option value="15">15 reqs</option>
+            <option value="25" selected>25 reqs</option>
+            <option value="40">40 reqs</option>
+          </select>
+          <button class="btn btn-blue btn-sm" id="burstBtn" type="button">Run Canary Burst</button>
+          <button class="btn btn-outline btn-sm" id="clearBurstBtn" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-val" style="color:var(--green);" id="cntV1">0</div>
+          <div class="kpi-lbl">v1.0.0 Stable</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val" style="color:var(--amber);" id="cntV2">0</div>
+          <div class="kpi-lbl">v2.0.0 Canary</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val" style="color:var(--red);" id="cntErr">0</div>
+          <div class="kpi-lbl">5xx / Errors</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val" style="color:var(--blue);" id="avgLatency">-</div>
+          <div class="kpi-lbl">Avg Latency (ms)</div>
+        </div>
+      </div>
+
+      <div class="bar-track" aria-label="Canary traffic distribution">
+        <div class="bar-v1" id="barV1" style="width:0%"></div>
+        <div class="bar-v2" id="segV2" style="width:0%"></div>
+        <div class="bar-err" id="barErr" style="width:0%"></div>
+      </div>
+
+      <div class="log-box" id="burstLog">Ready. Click "Run Canary Burst" during a deployment to watch live traffic split and rollback.</div>
+    </section>
+
+    <footer class="footer-bar">
+      <div class="quick-links">
+        <a class="q-link" target="_blank" rel="noreferrer" href="https://github.com/akshit-max/AWS-ESE-/actions">GitHub Actions CI</a>
+        <a class="q-link" target="_blank" rel="noreferrer" href="https://ap-south-1.console.aws.amazon.com/codesuite/codepipeline/pipelines/it317e-feedback-api-dev-pipeline/view?region=ap-south-1">AWS CodePipeline</a>
+        <a class="q-link" target="_blank" rel="noreferrer" href="https://ap-south-1.console.aws.amazon.com/codesuite/codedeploy/deployments?region=ap-south-1">AWS CodeDeploy</a>
+        <a class="q-link" target="_blank" rel="noreferrer" href="https://ap-south-1.console.aws.amazon.com/cloudwatch/home?region=ap-south-1#dashboards/dashboard/it317e-feedback-api-dev-observability">CloudWatch Dashboard</a>
+        <a class="q-link" target="_blank" rel="noreferrer" href="https://ap-south-1.console.aws.amazon.com/cloudwatch/home?region=ap-south-1#alarmsV2:">CloudWatch Alarms</a>
+        <a class="q-link" target="_blank" rel="noreferrer" href="https://ap-south-1.console.aws.amazon.com/dynamodbv2/home?region=ap-south-1#tables">DynamoDB Table</a>
+      </div>
+      <span class="subtext">UC06 · Region: ap-south-1</span>
+    </footer>
+  </main>
+
+  <div class="modal-bg" id="modalBackdrop">
+    <div class="modal">
+      <div class="card-head">
+        <h2 id="modalTitle">Details</h2>
+        <button class="btn btn-outline btn-sm" id="closeModalBtn" type="button">Close</button>
+      </div>
+
+      <div id="inspectSection" style="display:none;">
+        <div class="subtext" style="margin-bottom:8px;">Live JSON response from <code>GET /feedback/{id}</code></div>
+        <pre class="raw" id="inspectJson"></pre>
+      </div>
+
+      <form id="editForm" style="display:none;">
+        <input type="hidden" id="editId" />
+        <div class="field">
+          <label>Updated Rating</label>
+          <div class="stars-picker" id="editStars">
+            <button type="button" class="star-btn" data-val="1">★</button>
+            <button type="button" class="star-btn" data-val="2">★</button>
+            <button type="button" class="star-btn" data-val="3">★</button>
+            <button type="button" class="star-btn" data-val="4">★</button>
+            <button type="button" class="star-btn" data-val="5">★</button>
+          </div>
+          <input type="hidden" id="editRating" value="5" />
+        </div>
+        <div class="field">
+          <label for="editComment">Updated Comment</label>
+          <textarea id="editComment" rows="3" required maxlength="500"></textarea>
+        </div>
+        <button class="btn btn-black" style="width:100%;" type="submit">Save Changes (PUT)</button>
+      </form>
+
+      <div id="settingsSection" style="display:none;">
+        <div class="field">
+          <label for="apiUrl">API Gateway Base URL</label>
+          <input id="apiUrl" type="url" value="https://0n9t5oj0gk.execute-api.ap-south-1.amazonaws.com/dev" />
+        </div>
+        <div class="field" style="margin-bottom:6px;">
+          <label for="adminKey">X-Admin-Key (Required only for DELETE)</label>
+          <div style="display:flex; gap:6px;">
+            <input id="adminKey" type="password" placeholder="Paste admin key from SSM Parameter Store" />
+            <button class="btn btn-outline btn-sm" id="toggleKeyBtn" type="button">Show</button>
+          </div>
+        </div>
+        <div class="subtext">Stored in browser session only while this tab is open.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const els = {
+      apiUrl: document.getElementById("apiUrl"),
+      adminKey: document.getElementById("adminKey"),
+      openSettingsBtn: document.getElementById("openSettingsBtn"),
+      toggleKeyBtn: document.getElementById("toggleKeyBtn"),
+      healthDot: document.getElementById("healthDot"),
+      healthText: document.getElementById("healthText"),
+      refreshBtn: document.getElementById("refreshBtn"),
+      feedbackForm: document.getElementById("feedbackForm"),
+      studentName: document.getElementById("studentName"),
+      courseCode: document.getElementById("courseCode"),
+      rating: document.getElementById("rating"),
+      comment: document.getElementById("comment"),
+      submitBtn: document.getElementById("submitBtn"),
+      formToast: document.getElementById("formToast"),
+      filterCourse: document.getElementById("filterCourse"),
+      filterBtn: document.getElementById("filterBtn"),
+      feedMeta: document.getElementById("feedMeta"),
+      listToast: document.getElementById("listToast"),
+      feedbackList: document.getElementById("feedbackList"),
+      burstEndpoint: document.getElementById("burstEndpoint"),
+      burstCount: document.getElementById("burstCount"),
+      burstBtn: document.getElementById("burstBtn"),
+      clearBurstBtn: document.getElementById("clearBurstBtn"),
+      cntV1: document.getElementById("cntV1"),
+      cntV2: document.getElementById("cntV2"),
+      cntErr: document.getElementById("cntErr"),
+      avgLatency: document.getElementById("avgLatency"),
+      barV1: document.getElementById("barV1"),
+      barV2: document.getElementById("segV2"),
+      barErr: document.getElementById("barErr"),
+      burstLog: document.getElementById("burstLog"),
+      modalBackdrop: document.getElementById("modalBackdrop"),
+      modalTitle: document.getElementById("modalTitle"),
+      closeModalBtn: document.getElementById("closeModalBtn"),
+      inspectSection: document.getElementById("inspectSection"),
+      inspectJson: document.getElementById("inspectJson"),
+      editForm: document.getElementById("editForm"),
+      editId: document.getElementById("editId"),
+      editRating: document.getElementById("editRating"),
+      editComment: document.getElementById("editComment"),
+      settingsSection: document.getElementById("settingsSection"),
+    };
+
+    function bindStarPicker(containerId, hiddenInput) {
+      const box = document.getElementById(containerId);
+      const btns = [...box.querySelectorAll(".star-btn")];
+      const paint = (val) => btns.forEach((b) => b.classList.toggle("lit", Number(b.dataset.val) <= val));
+      btns.forEach((b) => {
+        b.addEventListener("click", () => {
+          hiddenInput.value = b.dataset.val;
+          paint(Number(b.dataset.val));
+        });
+      });
+      return paint;
+    }
+    const paintCreateStars = bindStarPicker("createStars", els.rating);
+    const paintEditStars = bindStarPicker("editStars", els.editRating);
+
+    const savedUrl = localStorage.getItem("uc06_api_url");
+    if (savedUrl) els.apiUrl.value = savedUrl;
+    els.apiUrl.addEventListener("change", () => localStorage.setItem("uc06_api_url", getBaseUrl()));
+
+    const savedSessionKey = sessionStorage.getItem("uc06_admin_key");
+    if (savedSessionKey) els.adminKey.value = savedSessionKey;
+    els.adminKey.addEventListener("input", () => sessionStorage.setItem("uc06_admin_key", els.adminKey.value.trim()));
+
+    els.toggleKeyBtn.addEventListener("click", () => {
+      const hidden = els.adminKey.type === "password";
+      els.adminKey.type = hidden ? "text" : "password";
+      els.toggleKeyBtn.textContent = hidden ? "Hide" : "Show";
+    });
+
+    function getBaseUrl() {
+      return els.apiUrl.value.trim().replace(/\/+$/, "");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function setToast(el, msg, kind = "info") {
+      el.textContent = msg;
+      el.className = kind === "err" ? "toast err" : kind === "ok" ? "toast ok" : "toast";
+    }
+
+    async function checkHealth() {
+      try {
+        const res = await fetch(`${getBaseUrl()}/health`, { cache: "no-store" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        els.healthDot.className = String(data.app_version).startsWith("2") ? "dot warn" : "dot ok";
+        els.healthText.textContent = `Live · v${data.app_version} (Lambda #${data.lambda_version})`;
+      } catch (err) {
+        els.healthDot.className = "dot err";
+        els.healthText.textContent = `API Error (${err.message})`;
+      }
+    }
+
+    async function loadFeedback() {
+      const course = els.filterCourse.value.trim().toUpperCase();
+      const url = course
+        ? `${getBaseUrl()}/feedback?course_code=${encodeURIComponent(course)}`
+        : `${getBaseUrl()}/feedback`;
+
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+        els.feedMeta.textContent = `${data.count} item(s) · Served by v${data.app_version} (Lambda #${data.lambda_version})`;
+        if (!data.items || data.items.length === 0) {
+          els.feedbackList.innerHTML = `<div class="subtext">No feedback found yet. Submit one on the left!</div>`;
+          return;
+        }
+
+        els.feedbackList.innerHTML = data.items.map((item) => {
+          const encodedComment = encodeURIComponent(item.comment || "");
+          const stars = "★".repeat(Number(item.rating) || 0) + "☆".repeat(Math.max(0, 5 - (Number(item.rating) || 0)));
+          return `
+          <div class="fb-card">
+            <div class="fb-top">
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <strong>${escapeHtml(item.student_name)}</strong>
+                <span class="badge">${escapeHtml(item.course_code)}</span>
+                <span class="badge ${String(item.app_version).startsWith("2") ? "badge-warn" : "badge-ok"}">v${escapeHtml(item.app_version || "1.0.0")}</span>
+              </div>
+              <span style="color:#d97706; font-weight:700; font-size:0.9rem;">${stars}</span>
+            </div>
+            <div class="fb-comment">${escapeHtml(item.comment)}</div>
+            <div class="fb-bottom">
+              <span class="subtext">${new Date(item.created_at).toLocaleString()}</span>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-outline btn-sm" type="button" onclick="inspectItem('${escapeHtml(item.feedback_id)}')">Inspect</button>
+                <button class="btn btn-outline btn-sm" type="button" onclick="openEditModal('${escapeHtml(item.feedback_id)}', ${Number(item.rating) || 5}, '${encodedComment}')">Edit</button>
+                <button class="btn btn-danger btn-sm" type="button" onclick="deleteFeedback('${escapeHtml(item.feedback_id)}')">Delete</button>
+              </div>
+            </div>
+          </div>`;
+        }).join("");
+      } catch (err) {
+        setToast(els.listToast, `Failed loading feedback: ${err.message}`, "err");
+      }
+    }
+
+    function openModal(title) {
+      els.modalTitle.textContent = title;
+      els.inspectSection.style.display = "none";
+      els.editForm.style.display = "none";
+      els.settingsSection.style.display = "none";
+      els.modalBackdrop.classList.add("open");
+    }
+    function closeModal() {
+      els.modalBackdrop.classList.remove("open");
+    }
+    els.closeModalBtn.addEventListener("click", closeModal);
+    els.modalBackdrop.addEventListener("click", (e) => { if (e.target === els.modalBackdrop) closeModal(); });
+
+    els.openSettingsBtn.addEventListener("click", () => {
+      openModal("API & Admin Key Settings");
+      els.settingsSection.style.display = "block";
+    });
+
+    window.inspectItem = async (id) => {
+      openModal("Feedback JSON (GET /feedback/{id})");
+      els.inspectSection.style.display = "block";
+      els.inspectJson.textContent = "Fetching from API Gateway -> Lambda -> DynamoDB...";
+      try {
+        const res = await fetch(`${getBaseUrl()}/feedback/${encodeURIComponent(id)}`, { cache: "no-store" });
+        const data = await res.json();
+        els.inspectJson.textContent = `HTTP ${res.status}\n` + JSON.stringify(data, null, 2);
+      } catch (err) {
+        els.inspectJson.textContent = `Error: ${err.message}`;
+      }
+    };
+
+    window.openEditModal = (id, currentRating, encodedComment) => {
+      openModal("Edit Feedback (PUT /feedback/{id})");
+      els.editForm.style.display = "block";
+      els.editId.value = id;
+      els.editRating.value = String(currentRating);
+      paintEditStars(Number(currentRating));
+      els.editComment.value = decodeURIComponent(encodedComment);
+    };
+
+    els.editForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = els.editId.value;
+      try {
+        const res = await fetch(`${getBaseUrl()}/feedback/${encodeURIComponent(id)}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            rating: Number(els.editRating.value),
+            comment: els.editComment.value.trim(),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        closeModal();
+        setToast(els.listToast, "Updated feedback cleanly.", "ok");
+        await loadFeedback();
+      } catch (err) {
+        setToast(els.listToast, `Update failed: ${err.message}`, "err");
+      }
+    });
+
+    window.deleteFeedback = async (id) => {
+      const key = els.adminKey.value.trim();
+      if (!key) {
+        openModal("Enter X-Admin-Key to Delete");
+        els.settingsSection.style.display = "block";
+        els.adminKey.focus();
+        setToast(els.listToast, "Paste your X-Admin-Key in Settings, then click Delete again.", "err");
+        return;
+      }
+      try {
+        const res = await fetch(`${getBaseUrl()}/feedback/${encodeURIComponent(id)}`, {
+          method: "DELETE",
+          headers: { "X-Admin-Key": key },
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        setToast(els.listToast, "Deleted feedback cleanly.", "ok");
+        await loadFeedback();
+      } catch (err) {
+        setToast(els.listToast, `Delete failed: ${err.message}`, "err");
+      }
+    };
+
+    els.feedbackForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      els.submitBtn.disabled = true;
+      setToast(els.formToast, "Saving to DynamoDB...");
+      try {
+        const res = await fetch(`${getBaseUrl()}/feedback`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            student_name: els.studentName.value.trim(),
+            course_code: els.courseCode.value.trim(),
+            rating: Number(els.rating.value),
+            comment: els.comment.value.trim(),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        setToast(els.formToast, `Saved! Served by v${data.app_version} (Lambda #${data.lambda_version})`, "ok");
+        els.comment.value = "";
+        paintCreateStars(5);
+        els.rating.value = "5";
+        await Promise.all([checkHealth(), loadFeedback()]);
+      } catch (err) {
+        setToast(els.formToast, `Error: ${err.message}`, "err");
+      } finally {
+        els.submitBtn.disabled = false;
+      }
+    });
+
+    let stats = { v1: 0, v2: 0, err: 0, latencySum: 0, count: 0 };
+
+    function renderBurstBars() {
+      const total = stats.v1 + stats.v2 + stats.err;
+      els.cntV1.textContent = String(stats.v1);
+      els.cntV2.textContent = String(stats.v2);
+      els.cntErr.textContent = String(stats.err);
+      els.avgLatency.textContent = stats.count > 0 ? String(Math.round(stats.latencySum / stats.count)) : "-";
+      if (total === 0) {
+        els.barV1.style.width = "0%";
+        els.barV2.style.width = "0%";
+        els.barErr.style.width = "0%";
+        return;
+      }
+      els.barV1.style.width = `${(stats.v1 / total) * 100}%`;
+      els.barV2.style.width = `${(stats.v2 / total) * 100}%`;
+      els.barErr.style.width = `${(stats.err / total) * 100}%`;
+    }
+
+    function appendBurstLine(text, color) {
+      const div = document.createElement("div");
+      div.style.color = color;
+      div.textContent = text;
+      els.burstLog.prepend(div);
+      while (els.burstLog.children.length > 80) {
+        els.burstLog.removeChild(els.burstLog.lastChild);
+      }
+    }
+
+    async function sendOneCanaryProbe(label) {
+      const endpoint = els.burstEndpoint.value;
+      const target = `${getBaseUrl()}/${endpoint}`;
+      const t0 = performance.now();
+      try {
+        const res = await fetch(target, { cache: "no-store" });
+        const ms = Math.round(performance.now() - t0);
+        stats.latencySum += ms;
+        stats.count++;
+        const appVerHeader = res.headers.get("X-App-Version");
+        let payload = {};
+        try { payload = await res.json(); } catch {}
+        const ver = appVerHeader || payload.app_version || "1.0.0";
+        const fnVer = res.headers.get("X-Lambda-Version") || payload.lambda_version || "?";
+
+        if (!res.ok) {
+          stats.err++;
+          appendBurstLine(`[${label}] HTTP ${res.status} (${ms}ms) · ERROR (triggers CloudWatch Alarm)`, "#fca5a5");
+        } else if (String(ver).startsWith("2")) {
+          stats.v2++;
+          appendBurstLine(`[${label}] HTTP 200 (${ms}ms) · Canary v${ver} (Lambda #${fnVer})`, "#fcd34d");
+        } else {
+          stats.v1++;
+          appendBurstLine(`[${label}] HTTP 200 (${ms}ms) · Stable v${ver} (Lambda #${fnVer})`, "#86efac");
+        }
+      } catch (err) {
+        const ms = Math.round(performance.now() - t0);
+        stats.err++;
+        stats.latencySum += ms;
+        stats.count++;
+        appendBurstLine(`[${label}] Error (${ms}ms) · ${err.message}`, "#fca5a5");
+      }
+      renderBurstBars();
+    }
+
+    els.clearBurstBtn.addEventListener("click", () => {
+      stats = { v1: 0, v2: 0, err: 0, latencySum: 0, count: 0 };
+      renderBurstBars();
+      els.burstLog.textContent = "Cleared.";
+    });
+
+    els.burstBtn.addEventListener("click", async () => {
+      const count = Number(els.burstCount.value);
+      els.burstBtn.disabled = true;
+      els.burstLog.innerHTML = "";
+      for (let i = 1; i <= count; i++) {
+        await sendOneCanaryProbe(`${String(i).padStart(2, "0")}/${count}`);
+        await new Promise((r) => setTimeout(r, 120));
+      }
+      els.burstBtn.disabled = false;
+      await checkHealth();
+    });
+
+    els.refreshBtn.addEventListener("click", () => Promise.all([checkHealth(), loadFeedback()]));
+    els.filterBtn.addEventListener("click", loadFeedback);
+
+    Promise.all([checkHealth(), loadFeedback()]);
+  </script>
+</body>
+</html>
