@@ -15,7 +15,7 @@ from typing import Any
 import boto3
 from botocore.exceptions import ClientError
 
-APP_VERSION = "1.0.0"
+APP_VERSION = "2.0.0"
 
 logger = logging.getLogger("feedback_api")
 logger.setLevel(os.getenv("LOG_LEVEL", "INFO").upper())
@@ -242,6 +242,7 @@ def _handle_create_feedback(event: dict[str, Any], lambda_version: str) -> dict[
     item = {
         "feedback_id": str(uuid.uuid4()),
         **fields,
+        "department": str(payload.get("department", "IT")).strip().upper(),
         "created_at": now_iso,
         "updated_at": now_iso,
         "app_version": APP_VERSION,
@@ -283,6 +284,7 @@ def _handle_list_feedback(event: dict[str, Any], lambda_version: str) -> dict[st
         200,
         {
             "count": len(items),
+            "departments": sorted({item["department"].upper() for item in items}),
             "items": items,
             "app_version": APP_VERSION,
             "lambda_version": lambda_version,
